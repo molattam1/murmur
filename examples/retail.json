@@ -1,0 +1,24 @@
+{
+  "name": "Illustrative apparel offer experiment",
+  "evidence": "SYNTHETIC ASSUMPTIONS ONLY. Segment weights and coefficients are invented to demonstrate mechanics; no Egyptian consumer research underlies this example.",
+  "feature_names": ["price_100_egp", "delivery_days", "premium_quality_indicator", "purchase_indicator"],
+  "segments": [
+    {"name": "Price-sensitive", "description": "Hypothetical apparel buyer with a tight budget. Compares total price and can wait several days. May buy nothing.", "weight": 0.5, "coefficients": [-0.9, -0.12, 0.5, 5.0]},
+    {"name": "Delivery-sensitive", "description": "Hypothetical apparel buyer who needs an item soon. Will consider paying more for one-day delivery. May buy nothing.", "weight": 0.3, "coefficients": [-0.5, -0.7, 0.7, 5.0]},
+    {"name": "Quality-sensitive", "description": "Hypothetical apparel buyer who values premium quality and can wait. Price still matters. May buy nothing.", "weight": 0.2, "coefficients": [-0.4, -0.1, 2.0, 3.0]}
+  ],
+  "scenarios": [
+    {"name": "Baseline", "alternatives": [
+      {"id": "standard", "features": [5, 4, 0, 1]},
+      {"id": "express", "features": [6, 1, 0, 1]},
+      {"id": "premium", "features": [8, 3, 1, 1]},
+      {"id": "buy_nothing", "features": [0, 0, 0, 0]}
+    ]},
+    {"name": "Standard offer 20 percent discount", "alternatives": [
+      {"id": "standard", "features": [4, 4, 0, 1]},
+      {"id": "express", "features": [6, 1, 0, 1]},
+      {"id": "premium", "features": [8, 3, 1, 1]},
+      {"id": "buy_nothing", "features": [0, 0, 0, 0]}
+    ]}
+  ]
+}

@@ -1,0 +1,10 @@
+/target/
+/.local/
+/data/
+/runs/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+
