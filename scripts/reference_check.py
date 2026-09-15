@@ -50,4 +50,3 @@ for trial in report["trials"]:
 out={"method":"Independent scipy.optimize.minimize BFGS with finite-difference gradient; no Rust objective reused", "checks":checks}
 (ROOT/"runs/reference-check.json").write_text(json.dumps(out,indent=2)+"\n")
 print(json.dumps(out,indent=2))
-

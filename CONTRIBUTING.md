@@ -29,4 +29,3 @@ Do not submit private customer data, API keys, model binaries, or scraped person
 profiles. External datasets and model weights retain their own terms and are not
 covered by this repository's MIT license. Add download instructions and checksums
 instead of vendoring them. Contributions are under the project's MIT license.
-

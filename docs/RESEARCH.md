@@ -215,4 +215,3 @@ Advance only if the method improves the business decision relative to the simple
 baseline and remains useful after inference cost. If LLM enrichment adds no reliable
 value, retain the choice engine and remove the extra layer. An honest negative
 benchmark is a useful open-source contribution.
-

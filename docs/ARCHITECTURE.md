@@ -109,4 +109,3 @@ need its own documented permission and disclosure policy.
 - No human-calibrated confidence intervals or automatic out-of-domain rejection.
 - Small local LLM trial; no claim about frontier models or SSR performance.
 - File-based CLI, not a production multi-tenant service.
-
