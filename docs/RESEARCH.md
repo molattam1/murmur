@@ -183,7 +183,7 @@ Go would also be a reasonable service language; Python is easier for experimenta
 statistics. This design keeps optional Python research scripts and a language-neutral
 JSON boundary while the production candidate core is Rust.
 
-The prototype has two direct Rust dependencies (serialization). Model inference runs
+The original research prototype used two direct Rust dependencies for serialization. Model inference ran
 in an optional separate local process. [llama.cpp](https://github.com/ggml-org/llama.cpp)
 supports local inference and a compatible chat HTTP interface. We selected an
 official quantized [Qwen2.5 0.5B artifact](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF)

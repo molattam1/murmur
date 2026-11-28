@@ -1,4 +1,4 @@
-# Verification record
+# Original research prototype verification
 
 Run locally on 2026-09-15 with Rust 1.98.1.
 
@@ -27,9 +27,8 @@ retail run omitted alternatives in 3/6 completions, so both scenario aggregates 
 suppressed. All of these results are retained; passing software tests does not mean
 the model predicts markets accurately.
 
-CI configuration is included, but GitHub-hosted CI has not run because the repository
-has not been published. Cargo's missing public repository/homepage metadata warning
-is expected for this local prototype. No hosted service or GUI was implemented.
-The temporary local inference server was stopped after the experiments.
+This record covers the September research prototype. The November studio release
+adds a browser interface and a separate study command. The temporary September
+inference server was stopped after the experiments.
 
 See [RESULTS.md](RESULTS.md) for measured metrics, limits, and reproduction commands.
