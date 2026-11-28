@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+  <title>Murmur choice study</title>
+  <style>/* FONT_LICENSES */
+/* BALLOT_CSS */</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="bar">
+      <span class="brand"><svg viewBox="0 0 43 34" aria-hidden="true"><g fill="currentColor"><path d="m1 23 12-13 9-3-8 9z"/><path d="m10 26 12-17 11-5-9 12z"/><path d="m21 28 9-15 12-7-10 13z"/></g></svg>murmur</span>
+      <span>Choice study</span>
+    </div>
+  </header>
+  <main>
+    <h1 id="title">Questionnaire</h1>
+    <noscript>Open this file in a browser with JavaScript enabled to take part.</noscript>
+    <section id="intro" class="sheet" hidden>
+      <h2>Taking part</h2>
+      <p><strong>Invited audience</strong><br><span id="audience"></span></p>
+      <p id="instructions"></p>
+      <p>Your choices stay in this tab until you download them. The file contains the study ID, a random response ID and your choices. Closing or reloading the tab clears your answers.</p>
+      <p>To share your answers, return the downloaded file to the person who invited you. Your email or messaging account may identify you when you send it. Participation is voluntary.</p>
+      <button type="button" class="primary" id="start">Agree and start</button>
+    </section>
+    <form id="form" class="sheet" hidden>
+      <p id="position"></p>
+      <fieldset>
+        <legend id="question" tabindex="-1"></legend>
+        <div id="options"></div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="quiet" id="back">Back</button>
+        <button type="submit" class="primary" id="next">Continue</button>
+      </div>
+    </form>
+    <section id="review" class="sheet" hidden>
+      <h2 id="review-title" tabindex="-1">Review your choices</h2>
+      <ol id="answers"></ol>
+      <p>Download your answers and send the JSON file to the person who invited you. Repeated downloads from this tab use the same response ID.</p>
+      <button type="button" class="primary" id="download">Download answers</button>
+      <p id="status" role="status"></p>
+    </section>
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <script type="application/json" id="study">BALLOT_JSON</script>
+  <script>/* BALLOT_JS */</script>
+</body>
+</html>

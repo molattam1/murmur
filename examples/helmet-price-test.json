@@ -1,0 +1,20 @@
+{
+  "title": "A helmet for the commute",
+  "audience": "People who cycle to work and have considered buying a commuter helmet",
+  "question": "If these were your choices today, which would you buy for your commute?",
+  "currency": "USD",
+  "offers": [
+    {
+      "name": "Folding commuter helmet",
+      "description": "Folds flat to fit in a work bag. Weighs 420 g.",
+      "low": 65,
+      "high": 85
+    },
+    {
+      "name": "Standard commuter helmet",
+      "description": "Rigid shell with a rear adjustment dial. Weighs 320 g.",
+      "low": 45,
+      "high": 65
+    }
+  ]
+}

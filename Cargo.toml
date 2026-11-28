@@ -1,15 +1,25 @@
 [package]
 name = "counterfactual"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
-description = "A small, auditable choice simulation and evaluation engine"
+default-run = "murmur"
+description = "Murmur market simulation studio and auditable choice modeling tools"
+repository = "https://github.com/molattam1/murmur"
 license = "MIT"
-include = ["/src/**", "/tests/**", "/examples/**", "/scripts/*.py", "/docs/**", "/README.md", "/CONTRIBUTING.md", "/LICENSE", "/Cargo.toml", "/Cargo.lock"]
+include = ["/src/**", "/web/**", "/tests/**", "/examples/**", "/scripts/*.py", "/docs/**", "/README.md", "/CONTRIBUTING.md", "/LICENSE", "/Cargo.toml", "/Cargo.lock"]
 
 [dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
+url = "2"
 
 [profile.release]
 lto = true
