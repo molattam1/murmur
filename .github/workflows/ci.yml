@@ -15,3 +15,7 @@ jobs:
       - run: cargo +stable build --release --locked
       - name: Offline simulation smoke test
         run: target/release/counterfactual simulate examples/retail.json runs/retail.json 10000
+      - name: Verify studio, CLI and HTTP contract
+        run: python3 scripts/studio_smoke.py
+      - name: Verify crate distribution
+        run: cargo +stable package --locked
