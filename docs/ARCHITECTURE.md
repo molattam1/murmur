@@ -1,111 +1,107 @@
-# Architecture
+# Inside Murmur
 
-Status: working research prototype. No hosted service, database, browser application,
-merchant connector, or distributed worker system is implemented.
-
-## Boundary
+One Rust crate builds two executables. `murmur` runs concept studies and serves an embedded studio. `counterfactual` runs the original structured simulations, held-out evaluations and local model benchmarks. Both use the choice-modeling library in `src/`.
 
 ```mermaid
 flowchart LR
-  A[Versioned JSON evidence] --> B[Dataset validation]
-  B --> C[Group split]
-  C --> D[Fit on train]
-  D --> E[Select on validation]
-  E --> F[Evaluate once on test]
-  G[Assumed audience and offers] --> H[Exact mixture plus sampled choices]
-  G --> I[Optional local LLM]
-  F --> J[Auditable JSON reports]
-  H --> J
-  I --> J
+  A[CLI or local studio] --> B[Bounded brief and attachments]
+  B --> C[Offline assumptions]
+  B --> D[Configured model API]
+  C --> P[Validated product profile]
+  D --> P
+  P --> E[Rust scenario engine]
+  E --> F[Report with inputs and path summaries]
+  F --> R[Local replay]
+  R --> E
 ```
 
-## Implemented modules
+## From a brief to a study
+
+1. The CLI reads a quoted idea, UTF-8 stdin or up to four files. The browser sends the same study contract as JSON. The adapter validates names, extensions, byte limits and UTF-8 text. Binary media goes inline to the explicitly enabled provider.
+2. The offline parser copies text and reads optional labeled lines. Unknown value and friction take the neutral defaults of 0.5. Plain prose alone therefore gives different product descriptions the same baseline curve. Optional AI uses one request to propose a profile from the combined materials. The validated result supplies the same inputs to the numerical engine.
+3. Study orchestration records the profile source, initial numeric inputs, filenames and any user overrides. The engine sees effective values. Provider credentials, raw media and HTTP responses stay out of the report.
+4. The CLI can save JSON with an atomic replacement in the output directory. The studio creates a local browser download. Replay loads the profile, seed and mode, validates the report version, and recomputes all derived results. Replay applies the implementation in the running binary. Retain the binary or source revision for a long-lived archive.
+
+## What the modes calculate
+
+Three assumed segments choose among the proposed offer, the incumbent alternative and deferring. Each segment has its own sensitivity to perceived relative value and switching friction. For someone aware of the offer, its initial utility is `value sensitivity × relative value − friction sensitivity × friction`. A softmax maps the three utilities into choice probabilities. Multiplying by awareness gives the share choosing the offer in the whole segment. Segment weights are 25%, 50% and 25%. The profile describes the audience. The segment names and coefficients come from the scenario engine.
+
+| Mode | Calculation | Reported outcome |
+| --- | --- | --- |
+| Static | One decision at 25% launch awareness | Weighted choice share and cohort contributions |
+| Dynamic | Twelve decisions. Each additional period reaches 13% of the still-unaware audience. | A deterministic time series and final-period segment shares |
+| Hyperdynamic | 128 seeded, twelve-period scenarios. The prior period's share affects referrals and competitive response. Persistent shocks change utility. | Period means, pointwise 10th–90th percentiles and final segment means across paths |
+
+A period is an abstract decision occasion. Shares across periods can include the same people. The path band describes the dispersion of modeled scenarios. Estimates of demand or forecast uncertainty require observed customer choices and independent validation.
+
+`parameters` and the segment records expose the constants. `method`, `interpretation` and `next_steps` travel with each export. Static and dynamic calculations ignore the seed. Hyperdynamic runs reuse the seed so a changed input can be compared under the same sequence of shocks.
+
+## Local HTTP contract
+
+Run `murmur serve` and open the address printed to stderr. Use `--port 0` for an available port. The service binds IPv4 loopback, validates Host and Origin, and serves bundled assets under an explicit content security policy. Four workers can handle studies concurrently. Reads have a 12 MiB body cap and a 30-second upload deadline. Each model request has its own timeout. The service retains no run history. Browser downloads and CLI export paths are user-managed.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/status` | Configured model ID or null. Model availability is checked when a study runs. |
+| `GET /api/example` | A computed Pocket Press study with its editable source brief |
+| `POST /api/studies` | Run a JSON request and return the report |
+| `GET /` | Embedded HTML client, served with local scripts, styles and fonts |
+
+```sh
+curl -s http://127.0.0.1:7878/api/studies \
+  -H 'Content-Type: application/json' \
+  -d '{"brief":"A repair kit for bike commuters","mode":"dynamic","seed":42,"value":0.7}'
+```
+
+Required study fields are `mode` and `seed`. Supply a nonempty `brief` or `attachments`. Each attachment has a plain `name` and standard base64 `data`. Optional fields are `ai` (default false), `value` and `friction` (both 0–1). Validation errors return 4xx with an `error` string. An unavailable worker slot returns 429. Provider failures return 502 and omit upstream response bodies.
+
+## Research tools
 
 | Module | Responsibility |
-|---|---|
-| `data` | Dataset contracts, validation, group split |
-| `model` | ChoiceModel trait, stable softmax, weighted ridge conditional logit |
-| `evaluate` | Baselines, train/validation/test protocol, proper scoring |
-| `simulate` | Weighted segment mixture, exact shares, deterministic draws |
-| `llm` | Explicit local-only HTTP calls, prompt ablations, strict response validation |
-| CLI | File I/O and command dispatch |
+| --- | --- |
+| `data` | Validate alternatives and cases, separate train/validation/test by respondent |
+| `model` | Stable softmax, weighted ridge conditional logit with train-only RMS scaling |
+| `evaluate` | Baselines, validation-only model selection, test-set scoring |
+| `simulate` | Specified segment mixtures, exact probabilities and repeatable draws |
+| `llm` | Local-only model comparison using prompts, ablations, strict output validation |
+| `intake`, `market`, `study` | Concept preparation, simulation and report orchestration |
+| `src/bin/murmur`, `web/` | CLI, loopback API and embedded browser client |
 
-All model calls and file access stay outside the statistical calculations. The library
-has no implicit network behavior or telemetry. The optional inference command uses
-`curl` directly without a shell, with a timeout, response size bound, and loopback-only
-URL contract. Input text is never evaluated as code. Prompt isolation is helpful
-but does not guarantee immunity to prompt injection; model text remains untrusted.
+Research coefficients fitted on travel choices stay in research reports. A new domain needs its own choice data, baselines and calibration checks. The research benchmark includes a reproducible download, dataset split and comparison with an independent optimizer. [Results and reproduction](BENCHMARK.md)
 
-## Numerical model
+## Deployment scope
 
-For person i and available alternative j:
+This release is a single-user tool on a trusted workstation. Public hosting would require authenticated users, tenant isolation, provider quotas and cost limits, request and job lifecycle management, operational monitoring and load tests. The local service intentionally listens on loopback. [Delivery plan](BUILD_PLAN.md)
 
-`utility(i,j) = sum_k coefficient[k] * feature(i,j,k) / train_scale[k]`
+## Reuse a profile from the terminal
 
-`probability(i,j) = softmax(utility(i,j) / temperature)`
+```sh
+murmur study 'A repair kit for bike commuters' --value 0.65 --friction 0.3
+printf '%s\n' 'An espresso subscription for night-shift staff' | murmur study - --mode dynamic
+murmur study --file examples/pocket-press.md --mode hyperdynamic --out runs/coffee.json
+murmur replay runs/coffee.json --friction 0.7 --json
+```
 
-Fit minimizes weighted mean negative log likelihood plus an L2 penalty. Training
-uses RMS feature scaling and backtracking gradient descent; convergence is exposed.
-Ridge strength and a small temperature grid are selected on validation log loss.
-The model is not refit on test data. Alternative constants and person-feature
-interactions are explicit input features, not hidden global state.
+Use `Title:`, `Audience:`, `Benefit:`, `Alternative:`, `Relative value:` and `Friction:` on separate lines for a structured offline brief. Other lines provide the free-form idea. `--out` saves a report, while `--json` writes it to standard output for pipelines.
 
-The scenario simulator combines per-segment logit probabilities using normalized
-segment weights. Exact aggregation is available without simulated draws. Sampling
-is optional and seeded; common random numbers reduce comparison noise across
-scenarios. A million draws do not represent a million independent humans.
+The original research CLI remains available from a checkout:
 
-The simulator's segment coefficients are supplied assumptions. Fitted evaluation
-models are emitted in reports and implement the same `ChoiceModel` trait. A future
-product can store them with their schema and provenance; the prototype does not
-automatically transfer transport coefficients to retail scenarios.
+```sh
+cargo run --release --locked --bin counterfactual -- simulate examples/retail.json runs/retail.json 10000
+cargo run --release --locked --bin counterfactual -- help
+```
 
-## Extensibility
+For versioned archives, keep the report's `engine_version` with its `schema_version`. Source metadata distinguishes the model's initial value and friction from the values actually used after user overrides.
 
-Add a Rust model by implementing `ChoiceModel::probabilities`. Variable choice-set
-sizes are supported. Features can encode observed segments and interactions. A new
-dataset adapter only needs to emit the JSON schema; it can be written in any language.
+## Buyer choice studies
 
-Future inference adapters should operate over a request/response boundary rather
-than link heavyweight inference libraries into the numerical core. Candidate models:
-nested logit, mixed logit, calibrated LLM feature enrichment, and semantic rating
-elicitation. Each needs separate benchmark evidence before becoming a default.
+The studio serves the organizer workspace at `GET /field`. The CLI exposes the same Rust functions through `murmur field design`, `ballot` and `analyze`. Both entry points operate on a versioned, frozen study specification.
 
-Do not train a model on synthetic labels and call its agreement with those labels
-human accuracy. Do not let an LLM set both the hypothesis and its “ground truth.”
+| Route | Input | Output |
+| --- | --- | --- |
+| `GET /api/field/example` | None | An editable two-offer price brief |
+| `POST /api/field/design` | Price brief | A crossed-price study specification with four tasks |
+| `POST /api/field/ballot` | Study specification | Downloadable, self-contained participant HTML |
+| `POST /api/field/analyze` | JSON object with `design` and `responses` | Sample counts, per-task shares, observed price differences for the starter design and eligible respondent-holdout results |
 
-## Production evolution, only if the pilot succeeds
-
-1. A thin API authenticates the tenant and creates an immutable study specification.
-2. PostgreSQL holds study/job metadata; object storage holds evidence snapshots.
-3. Workers process bounded chunks with idempotent job keys, retry limits, cancellation,
-   timeouts, quotas, and inference budgets. Failed chunks remain visible.
-4. Reports include source hashes, feature/prompt/model versions, uncertainty type,
-   calibration domain, and applicable validation evidence.
-5. A separate evaluator ingests prospective observed outcomes. Recommendations never
-   become observed outcomes merely because a merchant accepted them.
-
-Start with a single deployable service and worker. Add queue infrastructure only
-when measured throughput requires it. The independent-choice workload scales with
-number of cases × alternatives × features, not all-to-all agent conversations.
-
-## Vlundr integration proposal
-
-Keep this repository standalone and domain-neutral. A future Vlundr adapter exports
-authorized, minimized evidence from Commerce into an isolated simulation workspace.
-Commerce retains order, catalog, stock, payment, and fulfillment authority. The
-simulator returns recommendations and never directly mutates commercial truth.
-
-No identifiable cross-merchant pooling. Treat raw research, model prompts, retained
-responses, embeddings, and fitted artifacts as potentially sensitive derived data.
-Exports/deletions must cover these artifacts too. Aggregated network learning would
-need its own documented permission and disclosure policy.
-
-## Current limitations
-
-- Conditional-logit substitution assumptions; no estimated mixed-logit distribution.
-- No causal identification, supply constraints, competition dynamics, or demand forecasting.
-- Scenario weights and coefficients are user-supplied, not automatically learned.
-- No human-calibrated confidence intervals or automatic out-of-domain rejection.
-- Small local LLM trial; no claim about frontier models or SSR performance.
-- File-based CLI, not a production multi-tenant service.
+The worker limit, loopback binding, same-origin checks, body cap and upload deadline apply to the field endpoints. The web service processes responses in memory. The organizer manages the files and their retention. The released questionnaire is independent of the private organizer service. Each answer file references the SHA-256 fingerprint of its design. [Workflow and interpretation](FIELD_STUDIES.md)

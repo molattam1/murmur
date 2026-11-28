@@ -1,4 +1,6 @@
-# Optional local AI trial
+# Original Counterfactual local model trial
+
+For the Murmur studio or the `murmur study --ai` command, see the [provider guide](PROVIDERS.md). The commands below reproduce the original research trial.
 
 The Rust numerical engine needs no model, API key, GPU, or Python environment.
 For a real local inference test we used:
@@ -68,5 +70,5 @@ score-elicitation follow-up (`runs/llm-travel-scores.json`). The original direct
 probability benchmark is preserved as a negative result, not silently repaired.
 
 Stop the server with Ctrl-C when finished. It is not a production endpoint; no
-authentication or internet-facing deployment is configured. The adapter deliberately
+authentication or internet-facing deployment is configured. The original research adapter deliberately
 accepts only `http://127.0.0.1:PORT/v1/chat/completions` in this prototype.

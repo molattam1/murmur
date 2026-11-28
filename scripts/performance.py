@@ -18,12 +18,13 @@ for draws in [1000,10000,100000,1000000,10000000]:
     for i in range(5):
         command=[str(BIN),"simulate",str(ROOT/"examples/retail.json"),str(RUNS/"performance-simulation.json"),str(draws),"42"]
         # Linux optional measurement; /usr/bin/time is not required by the engine.
-        if Path("/usr/bin/time").exists():
+        measure_rss = platform.system() == "Linux" and Path("/usr/bin/time").exists()
+        if measure_rss:
             command=["/usr/bin/time","-f","%M","-o",str(RUNS/"peak-rss.txt")]+command
         started=time.perf_counter()
         subprocess.run(command,check=True,capture_output=True)
         times.append((time.perf_counter()-started)*1000)
-        if (RUNS/"peak-rss.txt").exists():
+        if measure_rss and (RUNS/"peak-rss.txt").exists():
             memory.append(int((RUNS/"peak-rss.txt").read_text().strip()))
     measurements.append({"draws_per_scenario":draws,"scenarios":2,"wall_ms":times,"median_wall_ms":statistics.median(times),"peak_rss_kib":max(memory) if memory else None})
 cpu=next((line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),"unknown") if Path("/proc/cpuinfo").exists() else platform.processor()

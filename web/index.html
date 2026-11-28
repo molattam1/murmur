@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f3">
+  <title>Murmur · Market studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%239b3044'/%3E%3Cpath d='m5 25 10-15 3 9 6-11 2 12 7-7' fill='none' stroke='white' stroke-width='2.8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5c3.5-.7 5.5 0 8 1.8 2.5-1.8 4.5-2.5 8-1.8v14c-3.5-.7-5.5 0-8 1.8-2.5-1.8-4.5-2.5-8-1.8zM12 6.3v14"/></symbol>
+    <symbol id="i-engine" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="m7 9 3 3-3 3m5 0h4"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="m8.5 12.5 6.8-6.8a3.1 3.1 0 0 1 4.4 4.4l-9.2 9.2a4.6 4.6 0 0 1-6.5-6.5l9.6-9.6m-7 12.7a1.6 1.6 0 0 0 2.3 0l8-8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-5.5-6 6 6-6 6"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-snapshot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-dynamic" viewBox="0 0 24 24"><path d="m2 17 5-1 4-7 4 3 7-8"/></symbol>
+    <symbol id="i-paths" viewBox="0 0 24 24"><path d="M2 17c5 0 5-10 10-10s5 3 10-3M2 17c6 0 5-7 10-7s5 5 10-1M2 17c5 0 6-4 10-4s5 5 10 2"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><path d="M3 3v17h18M6 15l5-6 4 3 6-8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v1"/></symbol>
+  </svg>
+  <a class="skip" href="#setup">Skip to study setup</a>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="./" aria-label="Murmur studio home">
+        <svg viewBox="0 0 43 34" aria-hidden="true"><g fill="currentColor">
+          <path d="m1 23 12-13 9-3-8 9z"/><path d="m10 26 12-17 11-5-9 12z"/><path d="m21 28 9-15 12-7-10 13z"/>
+        </g></svg>
+        <span>murmur</span>
+      </a>
+      <nav aria-label="Workspace navigation">
+        <a href="#studio" class="nav-current" aria-current="page">Studio</a>
+        <a href="/field">Buyer studies</a>
+        <button type="button" id="open-guide" aria-label="Method guide"><svg class="icon"><use href="#i-book"/></svg><span class="guide-caption"><span class="guide-prefix">Method </span>guide</span></button>
+      </nav>
+      <span class="engine-status" id="engine-status"><svg class="icon"><use href="#i-engine"/></svg><span>Local workspace</span></span>
+    </div>
+  </header>
+  <main id="studio" class="shell">
+    <header class="masthead">
+      <div><h1>Market studio</h1><p>Put a product idea in front of a simulated market.</p></div>
+      <canvas id="flock" aria-hidden="true"></canvas>
+    </header>
+
+    <div class="workspace">
+      <section class="setup panel" id="setup" aria-labelledby="setup-title">
+        <header class="panel-head"><h2 id="setup-title">Study setup</h2><button id="new-study" type="button" class="new-study"><span aria-hidden="true">+</span> New study</button></header>
+        <form id="study-form">
+          <fieldset id="input-fields">
+            <label class="field-title" for="brief">Product brief</label>
+            <div class="brief-box">
+              <textarea id="brief" rows="4" placeholder="Describe your idea, who it serves, and what they use today." spellcheck="true">Pocket Press is a portable espresso maker for rail commuters who want fresh coffee on the way to work.</textarea>
+              <div class="attach-row">
+                <button id="pick-files" type="button" class="quiet-button"><svg class="icon"><use href="#i-clip"/></svg>Attach files</button>
+                <input id="files" type="file" multiple accept=".txt,.md,.jpg,.jpeg,.png,.webp,.wav,.mp3,.mp4,.webm" hidden>
+              </div>
+            </div>
+            <ul id="file-list" class="file-list" aria-label="Attached files"></ul>
+            <p class="hint file-hint">Text, images, audio, or video · 4 files, 8 MiB total</p>
+
+            <fieldset class="mode-field">
+              <legend class="field-title">Simulation mode</legend>
+              <label class="mode">
+                <input type="radio" name="mode" value="static">
+                <svg class="icon mode-icon"><use href="#i-snapshot"/></svg>
+                <span><strong>Static</strong><small>A single market snapshot</small></span>
+              </label>
+              <label class="mode">
+                <input type="radio" name="mode" value="dynamic">
+                <svg class="icon mode-icon"><use href="#i-dynamic"/></svg>
+                <span><strong>Dynamic</strong><small>Awareness builds over time</small></span>
+              </label>
+              <label class="mode">
+                <input type="radio" name="mode" value="hyperdynamic" checked>
+                <svg class="icon mode-icon"><use href="#i-paths"/></svg>
+                <span><strong>Hyperdynamic</strong><small>Paths with feedback and shocks</small></span>
+              </label>
+            </fieldset>
+
+            <details id="settings" class="settings">
+              <summary>Run settings <span id="settings-note">Seed 42</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+              <div class="settings-body">
+                <label class="option-label"><input type="checkbox" id="ai" disabled><span>Use AI to interpret the brief</span></label>
+                <p id="ai-hint" class="hint">Checking model configuration…</p>
+                <label class="field-title" for="seed">Simulation seed</label>
+                <input type="number" name="seed" id="seed" value="42" min="0" max="9007199254740991" step="1" required>
+                <p class="hint">Reuse a seed to replay the same shocks.</p>
+                <div class="parameters">
+                  <label>Relative value<input type="number" id="value" min="0" max="1" step="any" placeholder="Auto"></label>
+                  <label>Switching friction<input type="number" id="friction" min="0" max="1" step="any" placeholder="Auto"></label>
+                </div>
+                <p class="hint">Override either assumption on a scale from 0 to 1.</p>
+              </div>
+            </details>
+            <p id="form-error" class="error-message" role="alert" hidden></p>
+            <button class="run" id="run" type="submit"><span>Run study</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section class="report panel" aria-label="Study report" id="report" aria-busy="true">
+        <div id="report-state" role="status">Loading example study…</div>
+        <div id="report-content" hidden>
+          <div class="report-head">
+            <div class="report-name"><span class="report-kind" id="report-kind">Example report</span><h2 id="report-title" tabindex="-1"></h2></div>
+            <button class="secondary" id="export" type="button"><svg class="icon"><use href="#i-export"/></svg>Export<span class="wide-label"> JSON</span></button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Report sections">
+            <button id="tab-overview" role="tab" type="button" aria-selected="true" aria-controls="overview" tabindex="0">Overview</button>
+            <button id="tab-assumptions" role="tab" type="button" aria-selected="false" aria-controls="assumptions" tabindex="-1">Assumptions</button>
+            <button id="tab-next" role="tab" type="button" aria-selected="false" aria-controls="next" tabindex="-1">Next steps</button>
+          </div>
+          <div id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" class="report-body">
+            <div class="chart-head">
+              <div><h3>Modeled choice share</h3><div class="metric"><span id="share"></span><span id="horizon"></span></div></div>
+              <button id="toggle-table" type="button" class="chart-switch" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span>Table</span></button>
+            </div>
+            <div id="plot" class="plot"></div>
+            <div id="table-container" class="table-container" hidden></div>
+            <div id="plot-key" class="plot-key"></div>
+            <div class="segment-head"><h3>Audience segments</h3><span>Final choice share</span></div>
+            <ul id="segments" class="segments"></ul>
+            <p class="report-note"><svg class="icon"><use href="#i-info"/></svg>These estimates reflect the model’s assumptions. Validate them with real buyers.</p>
+          </div>
+          <div id="assumptions" role="tabpanel" aria-labelledby="tab-assumptions" tabindex="0" class="report-body detail-body" hidden>
+            <div class="profile-head"><h3>Study profile</h3><button id="edit-profile" class="secondary" type="button" aria-describedby="edit-hint">Edit as offline brief</button></div>
+            <p class="hint edit-hint" id="edit-hint">Edit these inputs in Study setup. The next run uses them without a model call.</p>
+            <div id="profile-details"></div>
+          </div>
+          <div id="next" role="tabpanel" aria-labelledby="tab-next" tabindex="0" class="report-body detail-body" hidden></div>
+        </div>
+      </section>
+    </div>
+    <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-title"><h2 id="guide-title">Method guide</h2><button class="icon-button" type="button" id="close-guide" aria-label="Close method guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p>Each study asks how an assumed audience might choose among your offer, the alternative, and deferring a decision.</p>
+    <dl>
+      <dt>Static</dt><dd>Compare the offer and its alternative once, using assumed values for appeal, switching friction, and segment weights.</dd>
+      <dt>Dynamic</dt><dd>Track modeled choice as awareness develops across 12 periods. A period is a simulation step.</dd>
+      <dt>Hyperdynamic</dt><dd>Explore 128 seeded paths over 12 periods with referrals, competitor response, and market shocks. The shaded band spans the 10th to 90th percentiles across paths.</dd>
+      <dt>Reading the report</dt><dd>Choice shares describe synthetic outcomes. The Assumptions tab records the inputs behind each study. Next steps suggests ways to test them with people.</dd>
+    </dl>
+  </dialog>
+  <noscript>Enable JavaScript to use the studio, or run a study from the Murmur CLI.</noscript>
+</body>
+</html>

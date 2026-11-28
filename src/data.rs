@@ -91,14 +91,19 @@ pub fn split(cases: &[Case], seed: u64) -> Result<(Vec<Case>, Vec<Case>, Vec<Cas
     for c in cases {
         groups.entry(c.group.clone()).or_default().push(c.clone());
     }
-    let mut groups: Vec<_> = groups.into_values().collect();
+    let (train, validation, test) = split_groups(groups.into_values().collect(), seed)?;
+    Ok((train.concat(), validation.concat(), test.concat()))
+}
+
+/// The caller supplies groups in stable key order. Shuffle groups, keeping all
+/// observations from one participant together in the same partition.
+pub(crate) fn split_groups<T>(mut groups: Vec<T>, seed: u64) -> Result<(Vec<T>, Vec<T>, Vec<T>)> {
     if groups.len() < 10 {
         return Err("evaluation requires at least ten independent groups".into());
     }
     crate::Rng(seed).shuffle(&mut groups);
     let n = groups.len();
-    let train = groups[..n * 6 / 10].concat();
-    let validation = groups[n * 6 / 10..n * 8 / 10].concat();
-    let test = groups[n * 8 / 10..].concat();
-    Ok((train, validation, test))
+    let test = groups.split_off(n * 8 / 10);
+    let validation = groups.split_off(n * 6 / 10);
+    Ok((groups, validation, test))
 }

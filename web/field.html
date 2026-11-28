@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Buyer studies · Murmur</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/field.css">
+  <script src="/field.js" defer></script>
+</head>
+<body>
+  <a href="#field-study" class="skip">Skip to buyer studies</a>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="/" aria-label="Murmur home"><svg viewBox="0 0 43 34" aria-hidden="true"><g fill="currentColor"><path d="m1 23 12-13 9-3-8 9z"/><path d="m10 26 12-17 11-5-9 12z"/><path d="m21 28 9-15 12-7-10 13z"/></g></svg><span>murmur</span></a>
+      <nav aria-label="Workspace navigation"><a href="/">Studio</a><a class="nav-current" aria-current="page" href="/field">Buyer studies</a></nav>
+      <span class="engine-status"><span>Local workspace</span></span>
+    </div>
+  </header>
+  <main class="shell" id="field-study">
+    <header class="field-heading"><h1>Buyer studies</h1><p>Compare real choices between two offers at different prices.</p></header>
+    <div class="field-tabs" role="tablist" aria-label="Study workflow">
+      <button id="tab-design" type="button" role="tab" aria-selected="true" aria-controls="design-view">Study design</button>
+      <button id="tab-ballot" type="button" role="tab" aria-selected="false" aria-controls="ballot-view" tabindex="-1">Questionnaire</button>
+      <button id="tab-returns" type="button" role="tab" aria-selected="false" aria-controls="returns-view" tabindex="-1">Responses</button>
+    </div>
+    <p id="error" class="error-message" role="alert" hidden></p>
+    <p id="notice" class="sr-only" role="status" aria-live="polite"></p>
+
+    <section id="design-view" role="tabpanel" aria-labelledby="tab-design">
+      <form id="design-form">
+        <fieldset id="design-fields">
+          <div class="design-grid">
+            <section class="panel study-definition">
+              <header class="panel-head"><h2>Study brief</h2></header>
+              <div class="panel-content">
+                <label>Study title<input required name="title" placeholder="Name this study"></label>
+                <label>Audience<textarea required name="audience" rows="3" placeholder="Who should answer?"></textarea></label>
+                <label>Choice question<textarea required name="question" rows="3" placeholder="What should participants choose?"></textarea></label>
+                <label>Currency<input class="currency" required name="currency" minlength="3" maxlength="3" pattern="[A-Za-z]{3}" placeholder="USD" aria-describedby="currency-hint"></label>
+                <p id="currency-hint" class="hint">Use a three-letter currency code.</p>
+              </div>
+            </section>
+            <section class="panel offer-panel">
+              <header class="panel-head"><h2>Offers to compare</h2></header>
+              <p class="intro">Set two prices for each offer. Buyers can also choose neither.</p>
+              <div class="offer-grid" id="offers"></div>
+              <div class="form-actions"><button id="build" class="run field-primary" type="submit">Prepare questionnaire <span aria-hidden="true">→</span></button></div>
+            </section>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="ballot-view" role="tabpanel" aria-labelledby="tab-ballot" hidden>
+      <div class="design-grid">
+        <section class="panel">
+          <header class="panel-head"><h2>Questionnaire files</h2></header>
+          <div class="panel-content">
+            <p class="body-copy">Send the HTML questionnaire to eligible buyers. Each person completes it in a browser, downloads their response and returns that JSON file to you.</p>
+            <div id="download-actions" hidden>
+              <button id="save-ballot" type="button" class="run field-primary">Download questionnaire</button>
+              <button id="save-design" type="button" class="secondary">Download study design</button>
+              <p class="hint">Keep the matching design JSON for analysis.</p>
+            </div>
+            <label class="file-label" for="ballot-design">Open a saved study design<input type="file" id="ballot-design" accept=".json,application/json"></label>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-head"><h2>Participant choices</h2></header>
+          <div id="preview" class="panel-content"><p class="body-copy">Prepare a questionnaire or open a study design to preview its choices.</p></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="returns-view" role="tabpanel" aria-labelledby="tab-returns" hidden>
+      <div class="design-grid">
+        <section class="panel">
+          <header class="panel-head"><h2>Returned responses</h2></header>
+          <div class="panel-content">
+            <p id="active-study" class="body-copy">Open the design that produced the questionnaire.</p>
+            <label class="file-label" for="analysis-design">Study design JSON<input type="file" id="analysis-design" accept=".json,application/json"></label>
+            <label class="file-label" for="responses">Response files<input type="file" id="responses" accept=".json,application/json" multiple></label>
+            <p class="hint">Select the returned JSON files together. Each file contains one participant’s choices.</p>
+            <button id="analyze" type="button" class="run field-primary">Analyze responses</button>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-head"><h2 tabindex="-1" id="results-heading">Study results</h2><button id="export-report" class="secondary" type="button" hidden>Export JSON</button></header>
+          <div class="panel-content" id="results"><p class="body-copy">Add the study design and responses to see how participants chose.</p></div>
+        </section>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to design a questionnaire or analyze response files.</noscript>
+  </main>
+</body>
+</html>

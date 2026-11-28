@@ -1,9 +1,15 @@
 //! Auditable choice modeling. No network, telemetry, or global state in the core.
+pub mod ballot;
 pub mod data;
 pub mod evaluate;
+pub mod field;
+pub mod intake;
 pub mod llm;
+pub mod market;
 pub mod model;
+pub mod price_test;
 pub mod simulate;
+pub mod study;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
